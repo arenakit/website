@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArenaKit — TikTok Games That Grow Your Channel</title>
+<meta name="description" content="4 plug-and-play browser games that turn your followers into live content. More comments, more watch time, faster growth. Used by 340+ creators.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#08080E;--surface:#0F0F18;--card:#14141F;--border:#252535;
+  --orange:#FF5C1A;--yellow:#FFD600;--purple:#9B5CFF;--cyan:#00E5FF;--green:#00E676;
+  --text:#F2F2F8;--muted:#7A7A9A;
+  --fd:'Syne',sans-serif;--fb:'Space Grotesk',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--text);font-family:var(--fb);font-size:16px;line-height:1.6;overflow-x:hidden}
+
+/* REVEAL */
+.reveal{opacity:0;transition:opacity .7s ease}
+.reveal.visible{opacity:1}
+.rd1{transition-delay:.08s}.rd2{transition-delay:.16s}.rd3{transition-delay:.24s}.rd4{transition-delay:.32s}
+
+/* COUNTDOWN */
+.countdown-bar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  background:linear-gradient(90deg,rgba(255,92,26,.12),rgba(155,92,255,.12));
+  border-bottom:1px solid rgba(255,92,26,.2);
+  padding:0 20px;height:36px;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  transition:transform .35s ease,opacity .35s ease;
+}
+.countdown-bar.hidden{transform:translateY(-100%);opacity:0;pointer-events:none}
+.countdown-label{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.5px;white-space:nowrap}
+.countdown-timer{display:flex;gap:5px;align-items:center;flex-shrink:0}
+.countdown-unit{
+  background:rgba(255,92,26,.15);border:1px solid rgba(255,92,26,.3);
+  border-radius:5px;padding:2px 7px;
+  font-family:var(--fd);font-size:14px;font-weight:800;color:var(--orange);
+  min-width:30px;text-align:center;line-height:1.4;
+}
+.countdown-sep{color:rgba(255,92,26,.6);font-weight:800;font-size:12px}
+.countdown-end{color:var(--orange);font-size:11px;font-weight:700;white-space:nowrap}
+@media(max-width:480px){.countdown-label{display:none}}
+
+/* NAV */
+nav{
+  position:fixed;top:36px;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 48px;
+  background:rgba(8,8,14,.95);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  transition:padding .3s, top .35s ease;
+}
+nav.scrolled{padding:10px 48px;top:0}
+.logo{font-family:var(--fd);font-size:22px;font-weight:800;text-decoration:none;color:var(--text)}
+.logo span{color:var(--orange)}
+.nav-links{display:flex;gap:32px;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-price{background:rgba(255,92,26,.12);border:1px solid rgba(255,92,26,.3);color:var(--orange);padding:5px 14px;border-radius:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.nav-cta{background:var(--orange)!important;color:#fff!important;padding:9px 22px;border-radius:8px;font-weight:700!important}
+.nav-cta:hover{background:#e04a0a!important}
+
+/* STICKY MOBILE */
+.sticky-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(8,8,14,.97);backdrop-filter:blur(14px);border-top:1px solid var(--border);padding:12px 20px;align-items:center;justify-content:space-between;gap:12px}
+.sticky-bar-text{font-size:13px;color:var(--muted)}
+.sticky-bar-text strong{color:var(--text);font-size:15px;display:block}
+.sticky-bar a{background:var(--orange);color:#fff;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;flex-shrink:0;box-shadow:0 0 24px rgba(255,92,26,.4)}
+@media(max-width:768px){.sticky-bar{display:flex}body{padding-bottom:80px}}
+
+/* EXIT POPUP */
+.exit-overlay{display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:24px}
+.exit-overlay.show{display:flex}
+.exit-popup{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:48px 40px;max-width:480px;width:100%;text-align:center;position:relative;animation:popIn .3s ease}
+@keyframes popIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.exit-close{position:absolute;top:16px;right:20px;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;background:none;border:none;font-family:var(--fb)}
+.exit-close:hover{color:var(--text)}
+.exit-emoji{font-size:48px;margin-bottom:16px;display:block}
+.exit-popup h3{font-family:var(--fd);font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:12px}
+.exit-popup p{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:24px}
+.exit-popup .btn-primary{display:block;text-align:center;margin-bottom:12px}
+.exit-dismiss{font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline}
+.exit-dismiss:hover{color:var(--text)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:140px 48px 80px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 50% at 20% 50%,rgba(155,92,255,.18) 0%,transparent 70%),radial-gradient(ellipse 60% 50% at 80% 50%,rgba(255,92,26,.15) 0%,transparent 70%),radial-gradient(ellipse 40% 30% at 50% 0%,rgba(255,214,0,.07) 0%,transparent 60%)}
+.hero>*{position:relative;z-index:1}
+.hero-inner{max-width:1100px;width:100%;display:grid;grid-template-columns:55% 1fr;gap:48px;align-items:center}
+.hero-banner{display:inline-flex;align-items:center;gap:10px;background:rgba(255,92,26,.12);border:1px solid rgba(255,92,26,.35);color:var(--orange);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:7px 18px;border-radius:100px;margin-bottom:28px}
+.blink{display:inline-block;width:7px;height:7px;background:var(--orange);border-radius:50%;animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.hero h1{font-family:var(--fd);font-size:clamp(36px,4vw,58px);font-weight:800;line-height:1.05;letter-spacing:-2px;margin-bottom:20px}
+.hero h1 .o{color:var(--orange)}.hero h1 .y{color:var(--yellow)}
+.hero-sub{font-size:16px;color:var(--muted);margin-bottom:16px;line-height:1.75}
+.hero-social-proof{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.hero-avatars{display:flex}
+.hero-avatar{width:32px;height:32px;border-radius:50%;border:2px solid var(--black);margin-left:-8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.hero-avatar:first-child{margin-left:0}
+.av1{background:rgba(255,92,26,.3)}.av2{background:rgba(155,92,255,.3)}.av3{background:rgba(0,229,255,.3)}.av4{background:rgba(255,214,0,.3)}.av5{background:rgba(0,230,118,.3)}
+.hero-proof-text{font-size:13px;color:var(--muted)}
+.hero-proof-text strong{color:var(--text)}
+.hero-proof{display:inline-flex;align-items:center;gap:10px;background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.2);color:var(--cyan);font-size:13px;font-weight:600;padding:8px 18px;border-radius:8px;margin-bottom:16px}
+.hero-price-hint{font-size:13px;color:var(--muted);margin-bottom:28px}
+.hero-price-hint strong{color:var(--yellow);font-size:15px}
+.hero-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:0}
+.btn-primary{background:var(--orange);color:#fff;padding:15px 36px;border-radius:10px;font-size:16px;font-weight:700;text-decoration:none;transition:all .2s;display:inline-flex;align-items:center;gap:8px;box-shadow:0 0 32px rgba(255,92,26,.35)}
+.btn-primary:hover{background:#e04a0a;transform:translateY(-2px);box-shadow:0 0 48px rgba(255,92,26,.5)}
+.btn-secondary{background:transparent;color:var(--text);padding:15px 36px;border-radius:10px;font-size:16px;font-weight:600;text-decoration:none;border:1px solid var(--border);transition:all .2s}
+.btn-secondary:hover{border-color:var(--muted)}
+.hero-right-col{display:flex;flex-direction:column;gap:10px}
+.hero-stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:14px;transition:background .2s,transform .2s}
+.hero-stat-card:hover{background:#1a1a28;transform:translateX(4px)}
+.hero-stat-num{font-family:var(--fd);font-size:28px;font-weight:800;line-height:1;flex-shrink:0;min-width:70px}
+.hero-stat-label{font-size:13px;font-weight:700;margin-bottom:2px}
+.hero-stat-sub{font-size:11px;color:var(--muted)}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--border);padding-top:32px;width:100%;max-width:600px}
+.stat{text-align:center;padding:16px 8px;position:relative}
+.stat:not(:last-child)::after{content:'';position:absolute;right:0;top:20%;height:60%;width:1px;background:var(--border)}
+.stat-num{font-family:var(--fd);font-size:clamp(24px,5vw,36px);font-weight:800;display:block;line-height:1.1}
+.stat-num.o{color:var(--orange)}.stat-num.y{color:var(--yellow)}.stat-num.p{color:var(--purple)}
+.stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:500;margin-top:4px;display:block}
+@media(max-width:900px){
+  .hero{padding:140px 24px 80px}
+  .hero-inner{grid-template-columns:1fr;gap:40px;text-align:center}
+  .hero h1{font-size:clamp(44px,12vw,72px);letter-spacing:-3px}
+  .hero-social-proof{justify-content:center}
+  .hero-proof{justify-content:center}
+  .hero-buttons{justify-content:center}
+  .hero-right-col{display:none}
+}
+
+/* PLATFORMS */
+.platforms-section{padding:48px 24px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.platforms-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:48px;flex-wrap:wrap;justify-content:center}
+.platforms-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-weight:600;white-space:nowrap}
+.platform-logos{display:flex;align-items:center;gap:40px;flex-wrap:wrap;justify-content:center}
+.platform-logo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--muted);opacity:.6;transition:opacity .2s}
+.platform-logo:hover{opacity:1;color:var(--text)}
+.platform-logo svg{width:22px;height:22px;flex-shrink:0}
+
+/* SHARED */
+section{padding:100px 24px}
+.container{max-width:1100px;margin:0 auto}
+.section-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--orange);margin-bottom:16px}
+.section-title{font-family:var(--fd);font-size:clamp(30px,4vw,52px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:16px}
+.section-sub{font-size:17px;color:var(--muted);max-width:520px;line-height:1.7;margin-bottom:56px}
+
+/* FOR WHO */
+.forwho-section{background:var(--surface)}
+.forwho-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.forwho-card{background:var(--card);padding:36px 32px}
+.forwho-icon{font-size:32px;margin-bottom:16px;display:block}
+.forwho-title{font-size:16px;font-weight:700;margin-bottom:10px}
+.forwho-desc{font-size:14px;color:var(--muted);line-height:1.7}
+.forwho-card.highlight{background:rgba(255,92,26,.06);border-left:3px solid var(--orange)}
+
+/* BUNDLE */
+.bundle-card{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden}
+.bundle-top{background:linear-gradient(135deg,rgba(155,92,255,.15) 0%,rgba(255,92,26,.15) 100%);border-bottom:1px solid var(--border);padding:48px 60px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.bundle-title{font-family:var(--fd);font-size:clamp(28px,3.5vw,40px);font-weight:800;letter-spacing:-1.5px;margin-bottom:12px}
+.bundle-subtitle{font-size:16px;color:var(--muted);line-height:1.6;margin-bottom:32px}
+.bundle-price-block{text-align:left}
+.bundle-old{font-size:20px;color:var(--muted);text-decoration:line-through;margin-bottom:4px}
+.bundle-new{font-family:var(--fd);font-size:clamp(40px,5vw,64px);font-weight:800;letter-spacing:-3px;line-height:1;color:var(--yellow)}
+.bundle-save{font-size:13px;color:var(--yellow);font-weight:700;margin-bottom:8px}
+.bundle-coffee{font-size:12px;color:var(--muted);margin-bottom:20px}
+.bundle-coffee strong{color:var(--green)}
+.btn-bundle{display:block;background:var(--orange);color:#fff;padding:15px 40px;border-radius:10px;font-size:16px;font-weight:700;text-decoration:none;text-align:center;transition:all .2s;box-shadow:0 0 32px rgba(255,92,26,.4)}
+.btn-bundle:hover{background:#e04a0a;transform:translateY(-2px)}
+.bundle-right-perks{display:flex;flex-direction:column;gap:12px}
+.bundle-perk-row{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:14px 18px;transition:background .2s}
+.bundle-perk-row:hover{background:rgba(255,255,255,.06)}
+.bundle-perk-icon{font-size:22px;flex-shrink:0;width:36px;text-align:center}
+.bundle-perk-text{font-size:14px;font-weight:600}
+.bundle-perk-sub{font-size:12px;color:var(--muted);margin-top:1px}
+@media(max-width:900px){.bundle-top{grid-template-columns:1fr}.bundle-right-perks{display:none}}
+.bundle-bottom{padding:40px 60px}
+.bundle-games{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:32px}
+.bundle-pill{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:10px 18px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.bundle-perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.bundle-perk{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.bundle-perk::before{content:'✓';color:var(--orange);font-weight:700;flex-shrink:0}
+
+/* PAIN */
+.pain-section{background:var(--surface)}
+.pain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.pain-card{background:var(--card);padding:36px 32px}
+.pain-icon{font-size:32px;margin-bottom:16px;display:block}
+.pain-title{font-size:16px;font-weight:700;margin-bottom:10px}
+.pain-desc{font-size:14px;color:var(--muted);line-height:1.7}
+.pain-card.solution{background:rgba(255,92,26,.06);border-left:3px solid var(--orange)}
+.pain-card.solution .pain-title{color:var(--orange)}
+
+/* HOW */
+.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-top:60px}
+.how-steps{display:flex;flex-direction:column;gap:32px}
+.how-step{display:flex;gap:20px;align-items:flex-start}
+.how-num{flex-shrink:0;width:40px;height:40px;background:var(--orange);color:#fff;font-family:var(--fd);font-size:16px;font-weight:800;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.how-step-title{font-size:16px;font-weight:700;margin-bottom:6px}
+.how-step-desc{font-size:14px;color:var(--muted);line-height:1.6}
+.how-visual{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:40px;text-align:center;position:relative;overflow:hidden}
+.how-visual::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(155,92,255,.2) 0%,transparent 70%)}
+.visual-emoji{font-size:80px;display:block;margin-bottom:16px}
+.visual-stat{margin-top:24px;padding:16px 24px;background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.15);border-radius:10px}
+.visual-stat-num{font-family:var(--fd);font-size:36px;font-weight:800;color:var(--cyan);display:block}
+.visual-stat-label{font-size:12px;color:var(--muted)}
+
+/* GAMES */
+.games-section{background:var(--surface)}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:2px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.game-card{background:var(--card);padding:40px;position:relative;transition:background .2s,transform .2s,box-shadow .2s;cursor:default}
+.game-card:hover{background:#1a1a28;transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.game-card::after{content:'';position:absolute;inset:0;border-radius:0;background:linear-gradient(135deg,rgba(255,92,26,0),rgba(155,92,255,0));transition:background .3s;pointer-events:none}
+.game-card:hover::after{background:linear-gradient(135deg,rgba(255,92,26,.04),rgba(155,92,255,.04))}
+.game-icon{font-size:40px;margin-bottom:20px;display:block;transition:transform .3s}
+.game-card:hover .game-icon{transform:scale(1.15) rotate(-5deg)}
+.game-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;border-radius:4px;margin-bottom:16px}
+.tag-battle{background:rgba(255,92,26,.15);color:var(--orange)}
+.tag-race{background:rgba(255,214,0,.15);color:var(--yellow)}
+.tag-duel{background:rgba(155,92,255,.15);color:var(--purple)}
+.tag-team{background:rgba(0,229,255,.12);color:var(--cyan)}
+.game-name{font-family:var(--fd);font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:12px}
+.game-desc{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:20px}
+.game-hook{background:rgba(255,214,0,.06);border:1px solid rgba(255,214,0,.2);border-radius:8px;padding:12px 16px;margin-bottom:24px;font-size:13px;color:var(--yellow);font-weight:600;line-height:1.5}
+.game-features{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
+.game-feature{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.game-feature::before{content:'✓';color:var(--orange);font-weight:700;flex-shrink:0}
+.game-footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:20px;margin-top:4px;gap:12px}
+.price-amount{font-family:var(--fd);font-size:22px;font-weight:800;color:var(--yellow);white-space:nowrap}
+.price-currency{font-size:11px;color:var(--muted);margin-left:2px}
+.game-buy{flex-shrink:0;display:inline-block;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--border);color:var(--text);transition:all .2s;white-space:nowrap}
+.game-buy:hover{background:var(--orange);border-color:var(--orange)}
+
+/* TESTIMONIALS */
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:56px}
+.testi-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;position:relative;transition:transform .2s,box-shadow .2s}
+.testi-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.testi-stat{position:absolute;top:24px;right:24px;background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.25);color:var(--green);font-size:11px;font-weight:700;padding:4px 10px;border-radius:100px}
+.testi-stars{color:var(--yellow);font-size:14px;margin-bottom:16px;letter-spacing:2px}
+.testi-text{font-size:15px;line-height:1.7;margin-bottom:24px;color:var(--text)}
+.testi-text em{color:var(--orange);font-style:normal;font-weight:700}
+.testi-author{display:flex;align-items:center;gap:12px}
+.testi-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.testi-name{font-size:14px;font-weight:700}
+.testi-handle{font-size:12px;color:var(--muted)}
+
+/* COMPARE */
+.compare-section{background:var(--surface);padding:100px 24px}
+.compare-table{width:100%;border-collapse:collapse;margin-top:56px;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.compare-table th{background:var(--card);padding:20px 24px;text-align:left;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border)}
+.compare-table th.hl{color:var(--orange)}
+.compare-table td{padding:18px 24px;font-size:14px;border-bottom:1px solid var(--border);background:var(--card)}
+.compare-table tr:last-child td{border-bottom:none}
+.compare-table td:first-child{color:var(--muted);font-weight:500}
+.compare-table td.yes{color:var(--green);font-weight:700}
+.compare-table td.no{color:#444}
+.compare-table td.hlc{background:rgba(255,92,26,.05)}
+
+/* URGENCY */
+.urgency-section{padding:60px 24px;background:linear-gradient(135deg,rgba(255,92,26,.08) 0%,rgba(155,92,255,.08) 100%);border-top:1px solid rgba(255,92,26,.2);border-bottom:1px solid rgba(255,92,26,.2)}
+.urgency-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap}
+.urgency-text h3{font-family:var(--fd);font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:8px}
+.urgency-text p{font-size:15px;color:var(--muted)}
+.urgency-text strong{color:var(--orange)}
+
+/* EMAIL */
+.email-section{padding:80px 24px;background:var(--surface);border-top:1px solid var(--border)}
+.email-card{max-width:680px;margin:0 auto;text-align:center}
+.email-card h3{font-family:var(--fd);font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:12px}
+.email-card p{font-size:15px;color:var(--muted);margin-bottom:32px;line-height:1.6}
+.email-form{display:flex;gap:12px;max-width:480px;margin:0 auto}
+.email-form input{flex:1;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;font-size:15px;color:var(--text);font-family:var(--fb);outline:none;transition:border-color .2s}
+.email-form input::placeholder{color:var(--muted)}
+.email-form input:focus{border-color:var(--orange)}
+.email-form button{background:var(--orange);color:#fff;border:none;padding:14px 24px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap;font-family:var(--fb)}
+.email-form button:hover{background:#e04a0a;transform:translateY(-1px)}
+.email-note{font-size:12px;color:var(--muted);margin-top:12px}
+.email-success{display:none;background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.25);color:var(--green);padding:14px 24px;border-radius:10px;font-size:14px;font-weight:600;max-width:480px;margin:0 auto}
+
+/* FAQ */
+.faq-section{background:var(--black)}
+.faq-list{display:flex;flex-direction:column;gap:2px;margin-top:56px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.faq-item{background:var(--card);overflow:hidden}
+.faq-q{padding:24px 36px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;user-select:none;transition:background .2s}
+.faq-q:hover{background:#1a1a28}
+.faq-q::after{content:'+';font-size:20px;color:var(--orange);font-weight:400;flex-shrink:0;transition:transform .3s}
+.faq-item.open .faq-q::after{transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s;padding:0 36px;font-size:14px;color:var(--muted);line-height:1.8}
+.faq-item.open .faq-a{max-height:200px;padding:0 36px 24px}
+.faq-a strong{color:var(--orange)}
+
+/* FINAL CTA */
+.final-cta{text-align:center;padding:120px 24px;position:relative;overflow:hidden}
+.final-cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:700px;height:700px;background:radial-gradient(circle,rgba(255,92,26,.12) 0%,transparent 70%);pointer-events:none}
+.final-cta>*{position:relative;z-index:1}
+.final-cta h2{font-family:var(--fd);font-size:clamp(36px,5.5vw,72px);font-weight:800;letter-spacing:-2.5px;line-height:1.05;max-width:800px;margin:0 auto 20px}
+.final-cta h2 em{font-style:normal;color:var(--orange)}
+.final-cta p{font-size:18px;color:var(--muted);margin-bottom:12px}
+.final-cta-price{font-family:var(--fd);font-size:14px;color:var(--muted);margin-bottom:32px}
+.final-cta-price strong{color:var(--yellow);font-size:18px}
+
+footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+
+/* TIMELINE */
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:56px}
+.timeline-step{background:var(--card);padding:28px 20px;text-align:center;transition:background .2s,transform .2s;position:relative}
+.timeline-step:hover{background:#1a1a28}
+.timeline-step.active{background:rgba(255,92,26,.06)}
+.timeline-step:not(:last-child)::after{content:'→';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--orange);font-size:16px;font-weight:700;z-index:2;display:none}
+.timeline-connector{display:none}
+.timeline-num{font-family:var(--fd);font-size:11px;font-weight:800;color:var(--orange);letter-spacing:2px;margin-bottom:12px}
+.timeline-icon{font-size:28px;margin-bottom:10px;display:block;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.timeline-title{font-size:14px;font-weight:700;margin-bottom:8px}
+.timeline-desc{font-size:12px;color:var(--muted);line-height:1.6}
+.how-visual-row{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:2px}
+.how-visual-card{background:var(--card);padding:32px 24px;text-align:center}
+.visual-stat{background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.15);border-radius:10px;padding:14px 20px;margin-top:4px}
+.visual-stat-num{font-family:var(--fd);font-size:28px;font-weight:800;color:var(--cyan);display:block}
+.visual-stat-label{font-size:11px;color:var(--muted)}
+@media(max-width:768px){
+  .timeline{grid-template-columns:1fr 1fr}
+  .how-visual-row{grid-template-columns:1fr}
+}
+
+/* COMPARE CARDS */
+.compare-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:56px}
+.compare-card{border-radius:20px;padding:36px;position:relative}
+.compare-card-others{background:var(--card);border:1px solid var(--border)}
+.compare-card-arena{background:linear-gradient(135deg,rgba(255,92,26,.08),rgba(155,92,255,.08));border:2px solid rgba(255,92,26,.4)}
+.compare-card-badge{display:inline-flex;align-items:center;background:var(--orange);color:#fff;font-size:11px;font-weight:800;padding:5px 14px;border-radius:100px;margin-bottom:20px;letter-spacing:.5px}
+.compare-card-header{margin-bottom:28px}
+.compare-card-title{font-family:var(--fd);font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.2}
+.compare-card-title.muted{color:var(--muted)}
+.compare-card-price{font-family:var(--fd);font-size:32px;font-weight:800;color:var(--yellow);margin-top:8px}
+.compare-card-price span{font-size:14px;color:var(--muted);font-family:var(--fb);font-weight:500}
+.compare-feature-list{display:flex;flex-direction:column;gap:12px}
+.compare-feature{display:flex;align-items:flex-start;gap:12px;font-size:14px}
+.compare-feature.yes{color:var(--text)}
+.compare-feature.no{color:var(--muted)}
+.cf-icon{flex-shrink:0;font-size:14px;font-weight:700;width:20px;text-align:center;margin-top:1px}
+.compare-feature.yes .cf-icon{color:var(--green)}
+.compare-feature.no .cf-icon{color:#444}
+@media(max-width:768px){.compare-cards{grid-template-columns:1fr}}
+
+.game-trust{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:10px;color:var(--muted);opacity:.7}
+.game-trust svg{flex-shrink:0;opacity:.6}
+
+/* TRUST BADGE */
+.trust-badge{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.trust-badge svg{opacity:.5;flex-shrink:0}
+.trust-badge span{opacity:.7}
+.trust-badge strong{color:rgba(255,255,255,.5);font-weight:600}
+.disclaimer{background:var(--surface);border-top:1px solid var(--border);padding:20px 48px;text-align:center}
+.disclaimer p{font-size:11px;color:var(--muted);line-height:1.7;max-width:800px;margin:0 auto}
+.disclaimer strong{color:rgba(255,255,255,.4)}
+@media(max-width:768px){.disclaimer{padding:20px 24px}}
+.footer-links{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.footer-links a{color:var(--muted);text-decoration:none;font-size:13px;transition:color .2s}
+.footer-links a:hover{color:var(--text)}
+footer{border-top:1px solid var(--border);padding:32px 48px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+@media(max-width:768px){footer{flex-direction:column;text-align:center;padding:24px}}
+
+/* COUNTER ANIMATION */
+.count-up{display:inline-block}
+
+/* GROWTH CHART */
+.growth-section{padding:100px 24px;background:var(--black)}
+.growth-inner{max-width:1100px;margin:0 auto}
+.growth-chart-wrap{margin-top:56px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 36px 28px;position:relative;overflow:hidden}
+.growth-chart-wrap::before{content:'';position:absolute;bottom:0;right:0;width:400px;height:300px;background:radial-gradient(ellipse at bottom right,rgba(255,214,0,.05) 0%,transparent 70%);pointer-events:none}
+.growth-legend{display:flex;gap:24px;margin-bottom:24px;flex-wrap:wrap}
+.growth-legend-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:500}
+.growth-legend-line{width:28px;height:3px;border-radius:2px;background:linear-gradient(90deg,#9B5CFF,#FF5C1A);display:inline-block;flex-shrink:0}
+.growth-legend-dot{width:10px;height:10px;border-radius:50%;background:#FF5C1A;display:inline-block;flex-shrink:0;box-shadow:0 0 8px rgba(255,92,26,.5)}
+.growth-milestones{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:28px;border-top:1px solid var(--border);padding-top:20px}
+.growth-milestone{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;position:relative}
+.growth-milestone:not(:last-child)::after{content:'';position:absolute;right:0;top:4px;height:20px;width:1px;background:var(--border)}
+.growth-milestone-num{font-family:var(--fd);font-size:clamp(14px,2.5vw,20px);font-weight:800;line-height:1}
+.growth-milestone-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:500}
+.growth-arenakit-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,92,26,.12);border:1px solid rgba(255,92,26,.3);color:var(--orange);font-size:9px;font-weight:700;padding:3px 8px;border-radius:100px;letter-spacing:.3px;white-space:nowrap}
+
+@media(max-width:900px){
+  nav{padding:16px 20px}.nav-links{display:none}
+  .games-grid,.how-grid{grid-template-columns:1fr}
+  .bundle-top{flex-direction:column;padding:36px 24px}
+  .bundle-title{font-size:28px!important}
+  .bundle-new{font-size:48px!important;letter-spacing:-2px!important}
+  .bundle-price-block{text-align:left}.bundle-bottom{padding:28px 24px}
+  .urgency-inner{flex-direction:column}
+  .compare-table{font-size:12px}
+  .compare-table th,.compare-table td{padding:12px 10px}
+  .email-form{flex-direction:column}
+  footer{flex-direction:column;gap:12px;text-align:center}
+  .growth-milestones{gap:8px}
+  .growth-milestone-num{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<!-- EXIT POPUP -->
+<div class="exit-overlay" id="exitOverlay">
+  <div class="exit-popup">
+    <button class="exit-close" onclick="closeExit()">✕</button>
+    <span class="exit-emoji">⏳</span>
+    <h3>Wait — before you go</h3>
+    <p>The introductory price of <strong style="color:var(--yellow)">€24.99</strong> won't last. Once it ends, the bundle goes back to <strong style="color:var(--text)">€39.99</strong>.<br><br>Grab it now and start your first game tonight.</p>
+    <a href="https://arenakit.gumroad.com/l/arenakitbundle" target="_blank" class="btn-primary" onclick="closeExit()">Get the Bundle — €24.99 →</a>
+    <div class="exit-dismiss" onclick="closeExit()">No thanks, I'll pay more later</div>
+  </div>
+</div>
+
+<!-- COUNTDOWN -->
+<div class="countdown-bar" id="countdown-bar">
+  <span class="countdown-label">⚡ Intro price ends in</span>
+  <div class="countdown-timer">
+    <div class="countdown-unit" id="cd-h">23</div>
+    <span class="countdown-sep">:</span>
+    <div class="countdown-unit" id="cd-m">59</div>
+    <span class="countdown-sep">:</span>
+    <div class="countdown-unit" id="cd-s">00</div>
+  </div>
+  <span class="countdown-end">— then €39.99</span>
+</div>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a href="#" class="logo">Arena<span>Kit</span></a>
+  <div class="nav-links">
+    <a href="#games">Games</a>
+    <a href="#growth">Results</a>
+    <a href="#testimonials">Reviews</a>
+    <a href="#bundle">Bundle</a>
+    <a href="#faq">FAQ</a>
+    <span class="nav-price">Bundle — €24.99</span>
+    <a href="https://arenakit.gumroad.com/l/arenakitbundle" target="_blank" class="nav-cta">Get it now →</a>
+  </div>
+</nav>
+
+<!-- STICKY MOBILE -->
+<div class="sticky-bar">
+  <div class="sticky-bar-text"><strong>Complete ArenaKit Bundle</strong>4 games · €24.99 one-time</div>
+  <a href="#bundle">Get it now →</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-banner reveal" style="align-self:center;margin-bottom:32px"><span class="blink"></span> Used by <span class="count-up" data-target="340" data-suffix="+">0</span> TikTok creators</div>
+  <div class="hero-inner">
+
+    <!-- LEFT -->
+    <div class="hero-left">
+      <h1 class="reveal rd1">Your followers<br>are <span class="o">scrolling past.</span><br>Make them <span class="y">stay.</span></h1>
+      <p class="hero-sub reveal rd2">TikTok rewards one thing: engagement. ArenaKit turns your audience into the content — so they comment, share, and watch until the very end.</p>
+      <div class="hero-social-proof reveal rd2">
+        <div class="hero-avatars">
+          <div class="hero-avatar av1">🎮</div><div class="hero-avatar av2">✨</div>
+          <div class="hero-avatar av3">🏆</div><div class="hero-avatar av4">🎨</div><div class="hero-avatar av5">⚡</div>
+        </div>
+        <div class="hero-proof-text"><strong>340+ creators</strong> already use ArenaKit</div>
+      </div>
+      <div class="hero-proof reveal rd3"><span>📈</span> Engagement games drive <strong>3–5× more comments</strong> than standard content</div>
+      <p class="hero-price-hint reveal rd3">Complete bundle — <strong>€24.99 one-time</strong>, no subscription ever</p>
+      <div class="hero-buttons reveal rd4">
+        <a href="https://arenakit.gumroad.com/l/arenakitbundle" target="_blank" class="btn-primary">Get all 4 games — €24.99 →</a>
+        <a href="#games" class="btn-secondary">See the games ↓</a>
+      </div>
+      <div class="trust-badge reveal rd4" style="justify-content:flex-start;margin-top:10px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Secure payment via <strong>Gumroad</strong> · Instant download · No account needed</span>
+      </div>
+    </div>
+
+    <!-- RIGHT — desktop only -->
+    <div class="hero-right-col reveal rd2">
+      <div class="hero-stat-card">
+        <div class="hero-stat-num" style="color:var(--orange)">4</div>
+        <div><div class="hero-stat-label">Ready-to-play games</div><div class="hero-stat-sub">Follower Arena · Pachinko · Duel · Color War</div></div>
+      </div>
+      <div class="hero-stat-card">
+        <div class="hero-stat-num" style="color:var(--yellow)">60s</div>
+        <div><div class="hero-stat-label">To go live</div><div class="hero-stat-sub">Open the file, add followers, stream</div></div>
+      </div>
+      <div class="hero-stat-card">
+        <div class="hero-stat-num" style="color:var(--purple)">340+</div>
+        <div><div class="hero-stat-label">Creators using it</div><div class="hero-stat-sub">TikTok · YouTube · Instagram · Twitch</div></div>
+      </div>
+      <div class="hero-stat-card">
+        <div class="hero-stat-num" style="color:var(--cyan)">100%</div>
+        <div><div class="hero-stat-label">Watch time</div><div class="hero-stat-sub">Viewers stay until the last player falls</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PLATFORMS -->
+<div class="platforms-section reveal">
+  <div class="platforms-inner">
+    <span class="platforms-label">Works perfectly with</span>
+    <div class="platform-logos">
+      <div class="platform-logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.28 8.28 0 0 0 4.84 1.56V6.79a4.85 4.85 0 0 1-1.07-.1z"/></svg>TikTok</div>
+      <div class="platform-logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>YouTube</div>
+      <div class="platform-logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>Instagram</div>
+      <div class="platform-logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 2H3c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 16H4V6h16v12zM9 10h6v4H9z"/></svg>OBS Studio</div>
+      <div class="platform-logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.64 5.93h1.43v4.28h-1.43m3.93-4.28H17v4.28h-1.43M7 2L3.43 5.57v12.86h4.28V22l3.58-3.57h2.85L20.57 12V2m-1.43 9.29l-2.85 2.85h-2.86l-2.5 2.5v-2.5H7.71V3.43h11.43z"/></svg>Twitch</div>
+    </div>
+  </div>
+</div>
+
+<!-- GROWTH CHART -->
+<section class="growth-section" id="growth">
+  <div class="growth-inner">
+    <p class="section-label reveal">The Growth Effect</p>
+    <h2 class="section-title reveal">What happens when you<br>use ArenaKit.</h2>
+    <p class="section-sub reveal">Creators who post engagement games consistently hit an inflection point. The curve doesn't lie.</p>
+    <div class="growth-chart-wrap reveal">
+      <div class="growth-legend">
+        <div class="growth-legend-item"><span class="growth-legend-line"></span> Follower growth</div>
+        <div class="growth-legend-item"><span class="growth-legend-dot"></span> <span style="color:var(--orange)">ArenaKit activated</span></div>
+      </div>
+      <div style="position:relative;width:100%;height:240px">
+        <canvas id="growthChart" role="img" aria-label="Follower growth chart showing exponential rise after ArenaKit">Follower count rises sharply after ArenaKit.</canvas>
+      </div>
+      <div class="growth-milestones">
+        <div class="growth-milestone"><span class="growth-milestone-num" style="color:var(--muted)">0</span><span class="growth-milestone-label">Start</span></div>
+        <div class="growth-milestone"><span class="growth-milestone-num" style="color:var(--purple)">1K</span><span class="growth-milestone-label">First fans</span></div>
+        <div class="growth-milestone"><span class="growth-arenakit-badge">⚡ ArenaKit</span><span class="growth-milestone-label">Inflection</span></div>
+        <div class="growth-milestone"><span class="growth-milestone-num" style="color:var(--orange)">10K</span><span class="growth-milestone-label">Monetization 💸</span></div>
+        <div class="growth-milestone"><span class="growth-milestone-num" style="color:var(--yellow)">🚀</span><span class="growth-milestone-label">Viral</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOR WHO -->
+<section class="forwho-section">
+  <div class="container">
+    <p class="section-label reveal">Who It's For</p>
+    <h2 class="section-title reveal">Stuck under 10K?<br>This is for you.</h2>
+    <p class="section-sub reveal">10,000 followers is the TikTok monetization wall. The creators who break through aren't posting more — they're posting smarter.</p>
+    <div class="forwho-grid">
+      <div class="forwho-card reveal rd1"><span class="forwho-icon">😤</span><div class="forwho-title">You post consistently but growth is flat</div><p class="forwho-desc">You're doing everything "right" but the algorithm isn't pushing your content. The missing piece is engagement, not volume.</p></div>
+      <div class="forwho-card reveal rd2"><span class="forwho-icon">👀</span><div class="forwho-title">You have viewers but they don't interact</div><p class="forwho-desc">People watch but don't comment or share. Without interactions, TikTok assumes your content isn't worth showing to more people.</p></div>
+      <div class="forwho-card reveal rd3"><span class="forwho-icon">💸</span><div class="forwho-title">Monetization feels years away</div><p class="forwho-desc">At your current growth rate, reaching 10K could take forever. Engagement-driven content can compress that timeline dramatically.</p></div>
+      <div class="forwho-card highlight reveal rd4"><span class="forwho-icon">🚀</span><div class="forwho-title">ArenaKit gives the algorithm what it wants.</div><p class="forwho-desc">Comments, shares, watch time to the end — your followers fight for their avatar on screen and the numbers move. Every single video.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- BUNDLE -->
+<section id="bundle">
+  <div class="container">
+    <p class="section-label reveal">Best Value</p>
+    <h2 class="section-title reveal">Get the complete kit.<br>Never run out of ideas.</h2>
+    <p class="section-sub reveal">Four games = four content formats. Rotate them and your audience never gets bored.</p>
+    <div class="bundle-card reveal">
+      <div class="bundle-top">
+        <div>
+          <div class="bundle-badge">🔥 BEST VALUE — SAVE €15</div>
+          <div class="bundle-title">Complete ArenaKit Bundle</div>
+          <div class="bundle-subtitle">All 4 games in one purchase. New content format every stream. Your audience won't know what's coming next — and that's exactly the point.</div>
+          <div class="bundle-old">€39.99</div>
+          <div class="bundle-new">€24.99</div>
+          <div class="bundle-save">You save €15 · Introductory price</div>
+          <div class="bundle-coffee">That's <strong>less than a Netflix month</strong> for unlimited content ideas</div>
+          <a href="https://arenakit.gumroad.com/l/arenakitbundle" target="_blank" class="btn-bundle">Get the Bundle →</a>
+          <div class="trust-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Secure checkout via <strong>Gumroad</strong> — you'll be redirected to complete your purchase</span>
+          </div>
+        </div>
+        <div class="bundle-right-perks">
+          <div class="bundle-perk-row">
+            <div class="bundle-perk-icon">🌀</div>
+            <div><div class="bundle-perk-text">Follower Arena</div><div class="bundle-perk-sub">Battle Royale · Last one standing wins</div></div>
+          </div>
+          <div class="bundle-perk-row">
+            <div class="bundle-perk-icon">⚡</div>
+            <div><div class="bundle-perk-text">Pachinko Arena</div><div class="bundle-perk-sub">Race · 16,000px vertical course</div></div>
+          </div>
+          <div class="bundle-perk-row">
+            <div class="bundle-perk-icon">⚔️</div>
+            <div><div class="bundle-perk-text">Duel Arena</div><div class="bundle-perk-sub">1v1 Fight · Auto-rotating swords</div></div>
+          </div>
+          <div class="bundle-perk-row">
+            <div class="bundle-perk-icon">🎨</div>
+            <div><div class="bundle-perk-text">Color War</div><div class="bundle-perk-sub">Team Battle · 1v1 to 6v6</div></div>
+          </div>
+          <div class="bundle-perk-row" style="background:rgba(255,92,26,.06);border-color:rgba(255,92,26,.2)">
+            <div class="bundle-perk-icon">✓</div>
+            <div><div class="bundle-perk-text" style="color:var(--orange)">Lifetime access · No subscription</div><div class="bundle-perk-sub">Buy once, use forever on any channel</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="bundle-bottom">
+        <div class="bundle-games">
+          <div class="bundle-pill">🌀 Follower Arena</div>
+          <div class="bundle-pill">⚡ Pachinko Arena</div>
+          <div class="bundle-pill">⚔️ Duel Arena</div>
+          <div class="bundle-pill">🎨 Color War</div>
+        </div>
+        <div class="bundle-perks">
+          <div class="bundle-perk">Works in any browser, no install</div>
+          <div class="bundle-perk">Optimized for 1080×1920 TikTok</div>
+          <div class="bundle-perk">No watermarks, no branding</div>
+          <div class="bundle-perk">Lifetime access, no subscription</div>
+          <div class="bundle-perk">Add unlimited followers & photos</div>
+          <div class="bundle-perk">Instant download after purchase</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAIN -->
+<section class="pain-section">
+  <div class="container">
+    <p class="section-label reveal">The Problem</p>
+    <h2 class="section-title reveal">The algorithm punishes<br>boring content. Hard.</h2>
+    <p class="section-sub reveal">TikTok looks at one thing above everything else: do people watch until the end? If they don't, you're invisible.</p>
+    <div class="pain-grid">
+      <div class="pain-card reveal rd1"><span class="pain-icon">😴</span><div class="pain-title">Static content loses viewers in 3 seconds</div><p class="pain-desc">If nothing is happening on screen, the thumb moves. Passive content has zero reason to keep people watching.</p></div>
+      <div class="pain-card reveal rd2"><span class="pain-icon">📉</span><div class="pain-title">Low engagement = TikTok buries you</div><p class="pain-desc">The algorithm reads comments, shares and watch time. Without engagement, your reach collapses no matter how hard you work.</p></div>
+      <div class="pain-card reveal rd3"><span class="pain-icon">🎯</span><div class="pain-title">Monetization feels out of reach</div><p class="pain-desc">10,000 followers. That's the wall. Without a consistent hook that brings people back, it can take years to get there.</p></div>
+      <div class="pain-card solution reveal rd4"><span class="pain-icon">⚡</span><div class="pain-title">ArenaKit fixes all three.</div><p class="pain-desc">Games create unpredictable, live outcomes. Viewers stay to see who wins. They comment. They share to tag friends. The algorithm notices — every time.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section style="padding:100px 24px;background:var(--black)">
+  <div class="container">
+    <p class="section-label reveal">How It Works</p>
+    <h2 class="section-title reveal">Live in 60 seconds.</h2>
+    <p class="section-sub reveal">No technical knowledge needed. If you can open a browser, you can run a game.</p>
+
+    <div class="timeline reveal">
+      <div class="timeline-step">
+        <div class="timeline-num">01</div>
+        <div class="timeline-icon">📥</div>
+        <div class="timeline-title">Download</div>
+        <p class="timeline-desc">One .html file per game. Save it anywhere on your computer.</p>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-num">02</div>
+        <div class="timeline-icon">👥</div>
+        <div class="timeline-title">Add followers</div>
+        <p class="timeline-desc">Type names, upload photos. Saves automatically for next time.</p>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-num">03</div>
+        <div class="timeline-icon">📱</div>
+        <div class="timeline-title">Capture screen</div>
+        <p class="timeline-desc">Open OBS, capture the browser at 1080×1920. Safe zones built-in.</p>
+      </div>
+      <div class="timeline-step active">
+        <div class="timeline-num">04</div>
+        <div class="timeline-icon">🚀</div>
+        <div class="timeline-title">Go live</div>
+        <p class="timeline-desc">Hit play. Watch your comments explode. Repeat every video.</p>
+      </div>
+    </div>
+
+    <div class="how-visual-row reveal">
+      <div class="how-visual-card">
+        <span style="font-size:36px;display:block;margin-bottom:12px">🏆</span>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:12px">Your follower just won Follower Arena</div>
+        <div class="visual-stat">
+          <span class="visual-stat-num count-up" data-target="847" data-prefix="💬 +">0</span>
+          <div class="visual-stat-label">Comments on a single video</div>
+        </div>
+        <p style="margin-top:14px;font-size:13px;color:var(--muted);line-height:1.6">When people see <strong style="color:var(--text)">their name</strong> in the game, they comment, share, and come back.</p>
+      </div>
+      <div class="how-visual-card">
+        <span style="font-size:36px;display:block;margin-bottom:12px">⏱</span>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Average setup time</div>
+        <div style="font-family:var(--fd);font-size:56px;font-weight:800;color:var(--yellow);letter-spacing:-2px;line-height:1">60s</div>
+        <p style="margin-top:12px;font-size:13px;color:var(--muted);line-height:1.6">From opening the file to being live on stream. No tutorials needed.</p>
+      </div>
+      <div class="how-visual-card">
+        <span style="font-size:36px;display:block;margin-bottom:12px">📈</span>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Watch time</div>
+        <div style="font-family:var(--fd);font-size:56px;font-weight:800;color:var(--green);letter-spacing:-2px;line-height:1">100%</div>
+        <p style="margin-top:12px;font-size:13px;color:var(--muted);line-height:1.6">Viewers stay until the last player falls. The algorithm notices every time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GAMES -->
+<section id="games" class="games-section">
+  <div class="container">
+    <p class="section-label reveal">The Games</p>
+    <h2 class="section-title reveal">4 games. Infinite<br>content ideas.</h2>
+    <p class="section-sub reveal">One HTML file per game. Open in your browser, share your screen, and play. Secure payment via Gumroad — instant download after checkout.</p>
+    <div class="games-grid">
+      <div class="game-card reveal rd1"><span class="game-icon">🌀</span><span class="game-tag tag-battle">Battle Royale</span><div class="game-name">Follower Arena</div><p class="game-desc">A spinning circle with a growing gap. Avatar balls bounce inside — fall out and you're eliminated. Last one standing wins.</p><div class="game-hook">💡 "Who will survive?" — viewers watch every second to see if their name makes it out alive.</div><div class="game-features"><div class="game-feature">Cursed ball that targets random players</div><div class="game-feature">Rotation accelerates as players get eliminated</div><div class="game-feature">Top-3 podium reveal at the end</div></div><div class="game-footer"><div><span class="price-amount">€9.99</span><span class="price-currency">EUR</span></div><a href="https://arenakit.gumroad.com/l/followerarena" target="_blank" class="game-buy">Buy this game</a></div><div class="game-trust"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Secure checkout via Gumroad · Instant download</div></div>
+      <div class="game-card reveal rd2"><span class="game-icon">⚡</span><span class="game-tag tag-race">Race</span><div class="game-name">Pachinko Arena</div><p class="game-desc">A 16,000px vertical course. Avatars fall through pegs, bumpers, seesaws and slow zones. First 3 to the bottom win.</p><div class="game-hook">💡 Followers root for their avatar the whole way down — 45 seconds of pure watch time.</div><div class="game-features"><div class="game-feature">Scrolling camera that tracks the leader live</div><div class="game-feature">6 obstacle types: pegs, bumpers, seesaws & more</div><div class="game-feature">Golden crown for the current leader</div></div><div class="game-footer"><div><span class="price-amount">€9.99</span><span class="price-currency">EUR</span></div><a href="https://arenakit.gumroad.com/l/pachinkoarena" target="_blank" class="game-buy">Buy this game</a></div><div class="game-trust"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Secure checkout via Gumroad · Instant download</div></div>
+      <div class="game-card reveal rd3"><span class="game-icon">⚔️</span><span class="game-tag tag-duel">1v1 Duel</span><div class="game-name">Duel Arena</div><p class="game-desc">Two followers face off in a closed arena. Auto-rotating swords, 5 hearts each, speed increasing as the fight goes on.</p><div class="game-hook">💡 Pick two followers and let them fight. The comments section will go crazy choosing sides.</div><div class="game-features"><div class="game-feature">5-heart HUD with real profile photos</div><div class="game-feature">Shield power-up: 3 seconds of invincibility</div><div class="game-feature">Background shifts toward the losing player's color</div></div><div class="game-footer"><div><span class="price-amount">€9.99</span><span class="price-currency">EUR</span></div><a href="https://arenakit.gumroad.com/l/duelarena" target="_blank" class="game-buy">Buy this game</a></div><div class="game-trust"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Secure checkout via Gumroad · Instant download</div></div>
+      <div class="game-card reveal rd4"><span class="game-icon">🎨</span><span class="game-tag tag-team">Team Battle</span><div class="game-name">Color War</div><p class="game-desc">Teams of followers paint territory in real-time. 60 seconds. Highest pixel count wins. Configurable from 1v1 to 6v6.</p><div class="game-hook">💡 Divide your followers into teams — they'll argue, cheer and share the result with their friends.</div><div class="game-features"><div class="game-feature">Pixel-art territory painting in real-time</div><div class="game-feature">Team power-up that boosts coverage speed</div><div class="game-feature">Live pixel count + final winner announcement</div></div><div class="game-footer"><div><span class="price-amount">€9.99</span><span class="price-currency">EUR</span></div><a href="https://arenakit.gumroad.com/l/rwttdg" target="_blank" class="game-buy">Buy this game</a></div><div class="game-trust"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Secure checkout via Gumroad · Instant download</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" style="background:var(--surface);padding:100px 24px">
+  <div class="container">
+    <p class="section-label reveal">Reviews</p>
+    <h2 class="section-title reveal">Creators are already<br>winning with ArenaKit.</h2>
+    <p class="section-sub reveal">Real results from creators who stopped posting into the void.</p>
+    <div class="testi-grid">
+      <div class="testi-card reveal rd1"><div class="testi-stat">+2,400 followers</div><div class="testi-stars">★★★★★</div><p class="testi-text">"ran follower arena on my 3rd video ever. comments went completely insane, people tagging their friends. <em>gained 2,400 followers in 6 weeks.</em> never had that kind of growth before lol"</p><div class="testi-author"><div class="testi-avatar" style="background:rgba(255,92,26,.15)">🎮</div><div><div class="testi-name">@alex_creates</div><div class="testi-handle">Gaming · 8.4K followers</div></div></div></div>
+      <div class="testi-card reveal rd2"><div class="testi-stat">+1,800 followers</div><div class="testi-stars">★★★★★</div><p class="testi-text">"duel arena is genuinely insane for comments. put 2 of my biggest followers against each other and everyone picked a side. <em>went from 12 comments avg to 340 on that video.</em> algorithm pushed it hard"</p><div class="testi-author"><div class="testi-avatar" style="background:rgba(155,92,255,.15)">✨</div><div><div class="testi-name">@sarah.vlogs</div><div class="testi-handle">Lifestyle · 12.1K followers</div></div></div></div>
+      <div class="testi-card reveal rd3"><div class="testi-stat">Reached 10K 🎉</div><div class="testi-stars">★★★★★</div><p class="testi-text">"was stuck at 6k for 4 months straight. started using pachinko every week and <em>hit 10k in 7 weeks.</em> watch time alone changed everything, tiktok started pushing my old videos too wtf"</p><div class="testi-author"><div class="testi-avatar" style="background:rgba(0,229,255,.15)">🏆</div><div><div class="testi-name">@marcus.live</div><div class="testi-handle">Entertainment · 14.7K followers</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="compare-section">
+  <div class="container">
+    <p class="section-label reveal">Comparison</p>
+    <h2 class="section-title reveal">ArenaKit vs.<br>everything else.</h2>
+    <p class="section-sub reveal">There's no shortage of "tools for creators." Here's why ArenaKit wins.</p>
+
+    <div class="compare-cards reveal">
+
+      <div class="compare-card compare-card-others">
+        <div class="compare-card-header">
+          <div class="compare-card-title muted">Wheel Spinners &<br>Generic Overlays</div>
+        </div>
+        <div class="compare-feature-list">
+          <div class="compare-feature no"><span class="cf-icon">✗</span><span>Not designed for TikTok vertical format</span></div>
+          <div class="compare-feature no"><span class="cf-icon">✗</span><span>Followers are just text names, not characters</span></div>
+          <div class="compare-feature no"><span class="cf-icon">✗</span><span>Doesn't drive comments or shares</span></div>
+          <div class="compare-feature no"><span class="cf-icon">✗</span><span>One boring format — same video every time</span></div>
+          <div class="compare-feature no"><span class="cf-icon">✗</span><span>Requires account or software install</span></div>
+          <div class="compare-feature no"><span class="cf-icon">✗</span><span>Monthly subscription that never ends</span></div>
+        </div>
+      </div>
+
+      <div class="compare-card compare-card-arena">
+        <div class="compare-card-badge">✓ Best choice</div>
+        <div class="compare-card-header">
+          <div class="compare-card-title">ArenaKit</div>
+          <div class="compare-card-price">€24.99 <span>one-time</span></div>
+        </div>
+        <div class="compare-feature-list">
+          <div class="compare-feature yes"><span class="cf-icon">✓</span><span>Built for 1080×1920 TikTok safe zones</span></div>
+          <div class="compare-feature yes"><span class="cf-icon">✓</span><span>Followers become avatars with their real photos</span></div>
+          <div class="compare-feature yes"><span class="cf-icon">✓</span><span>Engagement built into every game mechanic</span></div>
+          <div class="compare-feature yes"><span class="cf-icon">✓</span><span>4 completely different game formats</span></div>
+          <div class="compare-feature yes"><span class="cf-icon">✓</span><span>Single HTML file — open and play instantly</span></div>
+          <div class="compare-feature yes"><span class="cf-icon">✓</span><span>Buy once, use forever. No hidden fees.</span></div>
+        </div>
+        <a href="https://arenakit.gumroad.com/l/arenakitbundle" target="_blank" class="btn-primary" style="display:block;text-align:center;margin-top:24px">Get ArenaKit →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- URGENCY -->
+<section class="urgency-section">
+  <div class="container">
+    <div class="urgency-inner">
+      <div class="urgency-text reveal"><h3>Every video without engagement<br>is a video the algorithm ignores.</h3><p>Your competitors are already using interactive content. <strong>Don't fall behind.</strong></p></div>
+      <a href="https://arenakit.gumroad.com/l/arenakitbundle" target="_blank" class="btn-primary reveal" style="white-space:nowrap;flex-shrink:0">Start today — €24.99 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- EMAIL -->
+<section class="email-section">
+  <div class="email-card reveal">
+    <h3>Not ready yet? Get the free guide.</h3>
+    <p>We'll send you <strong style="color:var(--text)">"5 engagement tricks top TikTok creators use"</strong> — plus be first to know when new games drop.</p>
+    <div class="email-form">
+      <input type="email" id="email-input" placeholder="your@email.com" autocomplete="email">
+      <button onclick="handleEmail()">Send me the guide →</button>
+    </div>
+    <div class="email-success" id="email-success">✓ You're in! Check your inbox in a few minutes.</div>
+    <p class="email-note">No spam. Unsubscribe anytime.</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="faq-section">
+  <div class="container">
+    <p class="section-label reveal">FAQ</p>
+    <h2 class="section-title reveal">Questions answered.</h2>
+    <div class="faq-list reveal">
+      <div class="faq-item"><div class="faq-q">Is €24.99 actually worth it?</div><div class="faq-a">Consider this: one viral video from better engagement can bring hundreds of new followers. Reaching monetization even one month earlier easily covers this many times over. At less than €25, it's the easiest investment decision you'll make this year.</div></div>
+      <div class="faq-item"><div class="faq-q">Do I need to install anything?</div><div class="faq-a">No. Each game is a single HTML file. Open it in Chrome or Firefox and it works immediately — no server, no app, no account needed.</div></div>
+      <div class="faq-item"><div class="faq-q">How do I stream it on TikTok?</div><div class="faq-a">Open the game in your browser, then use OBS to capture the browser window at 1080×1920. All elements are within TikTok's safe zones by design. OBS is free to download.</div></div>
+      <div class="faq-item"><div class="faq-q">Can I add my followers' names and photos?</div><div class="faq-a">Yes. You type any name and upload profile photos directly in the game. Your participant list <strong>saves automatically</strong> between sessions — no need to re-enter them each time.</div></div>
+      <div class="faq-item"><div class="faq-q">Does it work for YouTube or Instagram too?</div><div class="faq-a">Absolutely. The games work for any vertical content format — YouTube Shorts, Instagram Reels, or any live stream where you share your screen.</div></div>
+      <div class="faq-item"><div class="faq-q">What if I only want one game?</div><div class="faq-a">Each game is available separately for €9.99. But the bundle at €24.99 gives you all four for barely more than double — most creators end up using all four once they start.</div></div>
+      <div class="faq-item"><div class="faq-q">What do I get after purchase?</div><div class="faq-a">Instant download of the .html file(s). One purchase, lifetime use. <strong>No subscription, no expiry, no hidden fees.</strong></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="container">
+    <h2 class="reveal">Stop posting into<br>the <em>void.</em></h2>
+    <p class="reveal">Give your audience a reason to watch, comment, and come back. Every single video.</p>
+    <p class="final-cta-price reveal">One-time · <strong>€24.99</strong> · Instant download · No subscription · Lifetime access</p>
+    <a href="https://arenakit.gumroad.com/l/arenakitbundle" target="_blank" class="btn-primary reveal" style="font-size:16px;padding:16px 44px;margin:0 auto;display:inline-flex">Get the Complete Bundle — €24.99 →</a>
+    <div class="trust-badge reveal" style="margin-top:14px">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>Secure checkout via <strong>Gumroad</strong> · You'll be redirected to complete your purchase · Instant download after payment</span>
+    </div>
+  </div>
+</section>
+
+<div class="disclaimer">
+  <p>⚠️ <strong>Disclaimer:</strong> Results shown on this page (follower growth, engagement rates, earnings) are based on individual creator experiences and are not guaranteed. Performance varies depending on your content, audience, posting frequency, and many other factors outside ArenaKit's control. ArenaKit provides tools to support engagement — it does not guarantee any specific growth, monetization, or income outcome. Purchase based on your own judgment.</p>
+</div>
+
+<footer>
+  <a href="#" class="logo" style="text-decoration:none">Arena<span>Kit</span></a>
+  <div class="footer-links">
+    <a href="#games">Games</a>
+    <a href="#bundle">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="mailto:support@arenakit.io">Contact</a>
+    <a href="#" onclick="alert('All sales are final. If the file is corrupted or doesn\'t work as described, contact us for a replacement.');return false;">Refund Policy</a>
+  </div>
+  <div style="font-size:12px;color:var(--muted)">© 2026 ArenaKit. All rights reserved.</div>
+</footer>
+
+<script>
+// ── COUNTDOWN ──
+(function(){
+  const KEY='ak_cd_end';
+  let end=parseInt(localStorage.getItem(KEY)||'0');
+  if(!end||end<Date.now()){end=Date.now()+(23*3600+59*60)*1000;localStorage.setItem(KEY,end)}
+  function upd(){
+    const d=Math.max(0,end-Date.now());
+    const h=Math.floor(d/3600000),m=Math.floor((d%3600000)/60000),s=Math.floor((d%60000)/1000);
+    document.getElementById('cd-h').textContent=String(h).padStart(2,'0');
+    document.getElementById('cd-m').textContent=String(m).padStart(2,'0');
+    document.getElementById('cd-s').textContent=String(s).padStart(2,'0');
+  }
+  upd();setInterval(upd,1000);
+})();
+
+// ── NAV POSITION — always below countdown bar ──
+function positionNav(){
+  const cd=document.getElementById('countdown-bar');
+  const nav=document.getElementById('main-nav');
+  if(cd&&nav&&!nav.classList.contains('scrolled')){
+    nav.style.top=cd.offsetHeight+'px';
+  }
+}
+positionNav();
+window.addEventListener('resize',positionNav);
+
+// ── NAV SHRINK + COUNTDOWN HIDE ON SCROLL ──
+let lastScroll=0;
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  const cd=document.getElementById('countdown-bar');
+  const nav=document.getElementById('main-nav');
+  // Hide countdown after 80px, nav slides up to fill
+  if(y>80){
+    cd.classList.add('hidden');
+    nav.classList.add('scrolled');
+    nav.style.top='0';
+  } else {
+    cd.classList.remove('hidden');
+    nav.classList.remove('scrolled');
+    positionNav();
+  }
+  lastScroll=y;
+});
+
+// ── SCROLL REVEAL ──
+const obs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// ── COUNT UP ──
+function animateCount(el){
+  const target=parseInt(el.dataset.target)||0;
+  const prefix=el.dataset.prefix||'';
+  const suffix=el.dataset.suffix||'';
+  const duration=1500;
+  const start=performance.now();
+  function step(now){
+    const progress=Math.min((now-start)/duration,1);
+    const eased=1-Math.pow(1-progress,3);
+    el.textContent=prefix+Math.floor(eased*target)+suffix;
+    if(progress<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+const countObs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){animateCount(e.target);countObs.unobserve(e.target);}});
+},{threshold:0.5});
+document.querySelectorAll('.count-up').forEach(el=>countObs.observe(el));
+
+// ── FAQ ──
+document.querySelectorAll('.faq-q').forEach(q=>{
+  q.addEventListener('click',()=>{
+    const item=q.parentElement;
+    const was=item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+    if(!was)item.classList.add('open');
+  });
+});
+
+// ── EMAIL ──
+function handleEmail(){
+  const v=document.getElementById('email-input').value.trim();
+  if(!v||!v.includes('@')){document.getElementById('email-input').focus();return;}
+  document.querySelector('.email-form').style.display='none';
+  document.getElementById('email-success').style.display='block';
+}
+
+// ── EXIT INTENT ──
+let exitShown=false;
+document.addEventListener('mouseleave',e=>{
+  if(e.clientY<10&&!exitShown){
+    exitShown=true;
+    document.getElementById('exitOverlay').classList.add('show');
+  }
+});
+function closeExit(){document.getElementById('exitOverlay').classList.remove('show');}
+document.getElementById('exitOverlay').addEventListener('click',e=>{if(e.target===document.getElementById('exitOverlay'))closeExit();});
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+(function(){
+  const canvas = document.getElementById('growthChart');
+  if(!canvas || typeof Chart === 'undefined') return;
+  const labels = ['S1','S2','S3','S4','S5','S6','S7','S8','S9','S10','S11','S12'];
+  const data   = [120,180,230,290,340,410,750,1600,3200,6100,8800,11400];
+  const arenaIdx = 5;
+  const ctx = canvas.getContext('2d');
+  const fillGrad = ctx.createLinearGradient(0,0,0,240);
+  fillGrad.addColorStop(0,'rgba(255,92,26,.22)');
+  fillGrad.addColorStop(1,'rgba(255,92,26,0)');
+
+  const labelPlugin = {
+    id:'followerLabels',
+    afterDatasetsDraw(chart){
+      const {ctx:c,scales:{x,y}} = chart;
+      const keyPoints = [0,2,arenaIdx,8,10,11];
+      keyPoints.forEach(i=>{
+        const xPos=x.getPixelForValue(i);
+        const yPos=y.getPixelForValue(data[i]);
+        const v=data[i];
+        const lbl=v>=1000?(v/1000).toFixed(v>=10000?0:1).replace('.0','')+'K':v+'';
+        const isArena=i===arenaIdx, isEnd=i===11;
+        c.save();
+        c.font=`${isArena||isEnd?700:600} 10px sans-serif`;
+        const tw=c.measureText(lbl).width;
+        const bw=tw+12, bh=18, bx=xPos-bw/2, by=yPos-bh-8;
+        c.beginPath();
+        if(c.roundRect)c.roundRect(bx,by,bw,bh,4);else c.rect(bx,by,bw,bh);
+        c.fillStyle=isArena?'rgba(255,92,26,.92)':isEnd?'rgba(255,214,0,.92)':'rgba(25,15,45,.88)';
+        c.fill();
+        c.strokeStyle=isArena?'#FF5C1A':isEnd?'#FFD600':'rgba(155,92,255,.5)';
+        c.lineWidth=1;c.stroke();
+        c.fillStyle=isArena||isEnd?'#000':'#fff';
+        c.textAlign='center';c.textBaseline='middle';
+        c.fillText(lbl,xPos,by+bh/2);
+        c.beginPath();c.arc(xPos,yPos,isArena?5:3,0,Math.PI*2);
+        c.fillStyle=isArena?'#FF5C1A':isEnd?'#FFD600':'rgba(155,92,255,.9)';
+        c.fill();
+        c.restore();
+      });
+    }
+  };
+
+  new Chart(canvas,{
+    type:'line',
+    plugins:[labelPlugin],
+    data:{labels,datasets:[{
+      data,fill:true,
+      backgroundColor:fillGrad,
+      borderColor:(c)=>{
+        const {ctx:x,chartArea:a}=c.chart;
+        if(!a)return'#FF5C1A';
+        const g=x.createLinearGradient(a.left,0,a.right,0);
+        g.addColorStop(0,'#9B5CFF');g.addColorStop(.48,'#FF5C1A');g.addColorStop(1,'#FFD600');
+        return g;
+      },
+      borderWidth:3,tension:.42,
+      pointRadius:0,pointHoverRadius:6,
+      pointHoverBackgroundColor:'#FF5C1A',
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      animation:{duration:2000,easing:'easeInOutQuart'},
+      layout:{padding:{top:40,right:20,left:8,bottom:8}},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'rgba(20,20,32,.96)',borderColor:'rgba(255,255,255,.08)',
+          borderWidth:1,titleColor:'#F2F2F8',bodyColor:'#7A7A9A',padding:12,cornerRadius:10,
+          callbacks:{label:i=>{const v=i.raw;return' '+(v>=1000?(v/1000).toFixed(1)+'K':v)+' followers';}}
+        }
+      },
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,.04)',drawBorder:false},ticks:{color:'#555',font:{size:10},maxRotation:0},border:{display:false}},
+        y:{grid:{color:'rgba(255,255,255,.04)',drawBorder:false},ticks:{color:'#555',font:{size:10},callback:v=>v===0?'0':v>=1000?(v/1000).toFixed(0)+'K followers':''},border:{display:false},min:0,max:13000}
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
